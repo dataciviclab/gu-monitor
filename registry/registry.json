@@ -2,7 +2,7 @@
   "schema_version": 2,
   "repo": "gu-monitor",
   "source_repo": "dataciviclab/gu-monitor",
-  "updated_at": "2026-12-02",
+  "updated_at": "2026-12-03",
   "gcs": {
     "clean": "year",
     "prefix": "gu-monitor/"
@@ -28,7 +28,7 @@
       "partitions": {
         "2024": 38166,
         "2025": 32687,
-        "2026": 28790
+        "2026": 28828
       },
       "columns": [
         {
@@ -104,7 +104,7 @@
         "gu_atti__mart_normativi_urn"
       ],
       "last_run": {
-        "at": "2026-12-02T01:03:05.463904+00:00",
+        "at": "2026-12-03T06:07:33.108465+00:00",
         "year": 2026,
         "status": "SUCCESS"
       }
