@@ -130,3 +130,29 @@ def test_convertito_vince_sulla_mancata_per_la_stessa_coppia(tmp_path):
     assert r.esito_gu == "convertito"
     assert str(r.data_pubblicazione)[:10] == "2026-04-30"
     assert r.urn_normattiva == "urn:nir:stato:legge:2026-04-29;1"
+
+def test_a_parita_di_esito_vince_la_pubblicazione_piu_recente(tmp_path):
+    df = _esegui(
+        tmp_path,
+        [
+            _riga(
+                id="26G00010",
+                data_pubblicazione="2026-04-30",
+                titolo="Conversione in legge del decreto-legge 2 marzo 2026, n. 7, recante.",
+                urn_normattiva="urn:nir:stato:legge:2026-04-29;old",
+            ),
+            _riga(
+                id="26G00011",
+                data_pubblicazione="2026-05-31",
+                titolo="Conversione in legge del decreto-legge 2 marzo 2026, n. 7, recante.",
+                urn_normattiva="urn:nir:stato:legge:2026-05-30;new",
+            ),
+        ],
+    )
+    assert len(df) == 1
+    r = df.iloc[0]
+    assert (r.anno_dl, r.numero_dl) == (2026, 7)
+    assert r.esito_gu == "convertito"
+    assert str(r.data_pubblicazione)[:10] == "2026-05-31"
+    assert r.urn_normattiva == "urn:nir:stato:legge:2026-05-30;new"
+

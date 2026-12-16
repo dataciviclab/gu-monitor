@@ -44,7 +44,7 @@ ranked AS (
         ROW_NUMBER() OVER (
             PARTITION BY anno_dl, numero_dl
             ORDER BY CASE WHEN esito_gu = 'convertito' THEN 0 ELSE 1 END,
-                     data_pubblicazione,
+                     data_pubblicazione DESC,
                      atto_gu_id
         ) AS _rn
     FROM parsed
