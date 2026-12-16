@@ -2,6 +2,7 @@
 -- legal-graph). Un record per atto, con estremi e oggetto.
 SELECT
     id,
+    serie,
     data_pubblicazione,
     tipo_atto,
     estremi,

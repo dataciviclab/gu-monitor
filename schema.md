@@ -27,3 +27,32 @@
 - `ente` è NULL su P2 e S5: in quelle serie il campo `emettitore` della fonte contiene una rubrica, non l'emittente. Su S1 e S2 è una costante (`CORTE COSTITUZIONALE`, `UNIONE EUROPEA`).
 - `sezione` ha due granularità: su P2/S5 è la rubrica di secondo livello (`Convocazioni di assemblea`), sulle altre serie quella di primo livello (`LEGGI ED ALTRI ATTI NORMATIVI`). Un `GROUP BY sezione` misto tra serie confronta livelli diversi.
 - `link_normattiva` esiste nello store ma non è nel clean (che espone `urn_normattiva`, da cui si ricostruisce).
+
+---
+
+# Dataset `gu_atti` — mart `mart_conversioni_dl` (multi-anno)
+
+Contratto consumer per `legal-graph` (e analisi): esito formale delle
+conversioni dei decreti-legge pubblicato dalla Gazzetta Ufficiale. Una riga per
+DL, cross-anno, costruita nel run dall'unione dei clean `gu_atti` 2024–2026
+(output flat `mart_conversioni_dl.parquet`, non un external GCS separato).
+
+| Campo | Tipo | Descrizione |
+|---|---|---|
+| `anno_dl` | integer | Anno del decreto-legge citato nel titolo GU (PK con `numero_dl`) |
+| `numero_dl` | integer | Numero del decreto-legge (PK con `anno_dl`) |
+| `esito_gu` | string | `convertito` (titolo «Conversione in legge …») o `mancata_conversione` (titolo «Mancata conversione …») |
+| `data_pubblicazione` | date | Data in Gazzetta dell'atto che chiude la conversione |
+| `atto_gu_id` | string | Codice redazionale GU dell'atto |
+| `serie` | string | Serie GU (es. `SG`) |
+| `urn_normattiva` | string | URN della legge di conversione, se presente; NULL per la mancata conversione |
+| `titolo` | string | Titolo dell'atto GU |
+
+Regole: **una riga per (anno_dl, numero_dl)**; `convertito` vince se per la
+stessa coppia esistono entrambe le formule (non atteso; a parità la
+pubblicazione più recente). Gli stati parlamentari «in corso» non sono fatti GU
+e restano in `open-politica` (`mart_dl`). La lettura consumer usa
+`COALESCE(esito_gu, esito_parlamentare)`.
+
+`mart_normativi_urn` di `gu_atti` include anche `serie` (additivo) per i nodi
+GU di `legal-graph` dell'anno corrente.
