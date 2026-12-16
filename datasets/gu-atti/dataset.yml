@@ -50,10 +50,18 @@ clean:
     mode: all
   required_columns:
     - id
+    - codice_genere
     - serie
+    - gazzetta_numero
     - data_pubblicazione
+    - anno
     - titolo
+    - estremi
     - tipo_atto
+    - ente
+    - sezione
+    - urn_normattiva
+    - link
   sql: sql/clean.sql
   validate:
     # La chiave naturale è `(id, serie)`: il codice redazionale da solo non è
@@ -89,10 +97,18 @@ mart:
       sql: sql/mart_tipo.sql
     - name: mart_normativi_urn
       sql: sql/mart_normativi_urn.sql
+    # Cross-anno (2024-2026): esito formale delle conversioni DL, contratto
+    # per legal-graph. `years` espliciti → output flat a livello dataset
+    # (out/data/mart/gu_atti/mart_conversioni_dl.parquet), niente external.
+    - name: mart_conversioni_dl
+      sql: sql/mart_conversioni_dl.sql
+      years: [2024, 2025, 2026]
+      source_layer: clean
   required_tables:
     - mart_atti_per_serie_giorno
     - mart_atti_per_tipo
     - mart_normativi_urn
+    - mart_conversioni_dl
   validate:
     # I floor di riga non possono stare qui: qui girano per **ogni** partizione,
     # e una partizione di gennaio (due giorni, poche decine di atti) non
@@ -101,8 +117,33 @@ mart:
     # in `scripts/verify_clean.py`, che le applica solo agli anni chiusi.
     table_rules:
       mart_atti_per_serie_giorno:
-        required_columns: [serie, data_pubblicazione, atti]
+        required_columns: [serie, data_pubblicazione, atti, enti]
+        primary_key: [serie, data_pubblicazione]
+        not_null: [serie, data_pubblicazione, atti]
       mart_atti_per_tipo:
-        required_columns: [tipo_atto, atti]
+        required_columns: [tipo_atto, atti, serie, enti]
+        primary_key: [tipo_atto]
+        not_null: [tipo_atto, atti]
       mart_normativi_urn:
-        required_columns: [id, urn_normattiva]
+        required_columns: [id, serie, data_pubblicazione, tipo_atto, estremi, titolo, ente, urn_normattiva]
+        primary_key: [id, serie]
+        not_null: [id, serie, urn_normattiva]
+      mart_conversioni_dl:
+        required_columns:
+          - anno_dl
+          - numero_dl
+          - esito_gu
+          - data_pubblicazione
+          - atto_gu_id
+          - serie
+          - urn_normattiva
+          - titolo
+        primary_key: [anno_dl, numero_dl]
+        not_null:
+          - anno_dl
+          - numero_dl
+          - esito_gu
+          - data_pubblicazione
+          - atto_gu_id
+          - serie
+        min_rows: 1

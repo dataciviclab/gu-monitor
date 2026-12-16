@@ -188,7 +188,7 @@ gu-monitor/
 │   └── rebuild.yml           # backfill storico (CI only)
 ├── datasets/gu-atti/
 │   ├── dataset.yml           # contratto toolkit
-│   └── sql/                  # clean + 3 mart
+│   └── sql/                  # clean + mart (incl. multi-anno conversioni DL)
 ├── scripts/
 │   ├── gu_source.py          # Fonte: URL, fetch, parser (unico punto)
 │   ├── collect.py            # Store: incrementale e backfill + URN

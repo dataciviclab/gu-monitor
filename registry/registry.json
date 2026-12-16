@@ -28,7 +28,7 @@
       "partitions": {
         "2024": 38166,
         "2025": 32687,
-        "2026": 29867
+        "2026": 27911
       },
       "columns": [
         {
@@ -101,11 +101,12 @@
       "mart_refs": [
         "gu_atti__mart_atti_per_serie_giorno",
         "gu_atti__mart_atti_per_tipo",
-        "gu_atti__mart_normativi_urn"
+        "gu_atti__mart_normativi_urn",
+        "gu_atti__mart_conversioni_dl"
       ],
       "last_run": {
-        "at": "2026-12-16T16:40:21.195028+00:00",
-        "year": 2025,
+        "at": "2026-12-16T18:49:57.104868+00:00",
+        "year": 2026,
         "status": "SUCCESS"
       }
     }
@@ -115,36 +116,42 @@
       "slug": "gu_atti__mart_atti_per_serie_giorno",
       "dataset": "gu_atti",
       "table": "mart_atti_per_serie_giorno",
-      "layout": "glob"
+      "layout": "glob",
+      "primary_key": [
+        "serie",
+        "data_pubblicazione"
+      ]
     },
     {
       "slug": "gu_atti__mart_atti_per_tipo",
       "dataset": "gu_atti",
       "table": "mart_atti_per_tipo",
-      "layout": "glob"
+      "layout": "glob",
+      "primary_key": [
+        "tipo_atto"
+      ]
+    },
+    {
+      "slug": "gu_atti__mart_conversioni_dl",
+      "dataset": "gu_atti",
+      "table": "mart_conversioni_dl",
+      "layout": "flat",
+      "primary_key": [
+        "anno_dl",
+        "numero_dl"
+      ]
     },
     {
       "slug": "gu_atti__mart_normativi_urn",
       "dataset": "gu_atti",
       "table": "mart_normativi_urn",
-      "layout": "glob"
+      "layout": "glob",
+      "primary_key": [
+        "id",
+        "serie"
+      ]
     }
   ],
-  "checks": [
-    {
-      "id": "gu_atti",
-      "status": "warn",
-      "detail": "mart senza required_columns/primary_key: mart_atti_per_serie_giorno, mart_atti_per_tipo, mart_normativi_urn",
-      "action": "completare mart.validate.table_rules per ogni tabella pubblica",
-      "rule": "missing_mart_validation"
-    },
-    {
-      "id": "gu_atti",
-      "status": "warn",
-      "detail": "notes.md assente",
-      "action": "documentare fonte, grano, qualità e quirk del dataset",
-      "rule": "missing_notes"
-    }
-  ],
+  "checks": [],
   "codelists": []
 }
