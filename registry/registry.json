@@ -2,7 +2,7 @@
   "schema_version": 2,
   "repo": "gu-monitor",
   "source_repo": "dataciviclab/gu-monitor",
-  "updated_at": "2026-12-25",
+  "updated_at": "2026-12-27",
   "gcs": {
     "clean": "year",
     "prefix": "gu-monitor/"
@@ -105,7 +105,7 @@
         "gu_atti__mart_conversioni_dl"
       ],
       "last_run": {
-        "at": "2026-12-25T13:00:07.024179+00:00",
+        "at": "2026-12-27T12:36:26.903429+00:00",
         "year": 2026,
         "status": "SUCCESS"
       }
