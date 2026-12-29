@@ -22,7 +22,7 @@ on:
         default: "0.6"
 
 concurrency:
-  group: gu-monitor-store  # daily e rebuild scrivono lo stesso oggetto: si serializzano
+  group: gu-monitor-store  # weekly e rebuild scrivono lo stesso oggetto: si serializzano
   cancel-in-progress: false
 
 jobs:
@@ -36,7 +36,7 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Set up Python
         uses: dataciviclab/.github/actions/python-setup@main
@@ -90,7 +90,7 @@ jobs:
         run: make store-push
 
   # Il rebuild riscrive lo store; senza questo job la clean pubblicata resta
-  # quella vecchia (e verify_clean tiene il daily rosso) fino al run dopo.
+  # quella vecchia (e verify_clean tiene il weekly rosso) fino al run dopo.
   build:
     needs: rebuild
     permissions:

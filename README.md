@@ -7,7 +7,7 @@ La Gazzetta Ufficiale è il diario ufficiale dello Stato italiano. Ogni legge, o
 Questo progetto lo fa: le **7 serie** della Gazzetta, un record per atto. La colonna `codice_genere` separa i **~220 atti normativi l'anno** (codici `AAGG######`, gli unici che Normattiva indicizza; 226 nel 2024, 219 nel 2025, 230 nel 2026 al 21/11) dal resto — avvisi, concorsi, sentenze, notifiche.
 
 [![CI](https://github.com/dataciviclab/gu-monitor/actions/workflows/ci.yml/badge.svg)](https://github.com/dataciviclab/gu-monitor/actions/workflows/ci.yml)
-[![Daily Update](https://github.com/dataciviclab/gu-monitor/actions/workflows/daily-update.yml/badge.svg)](https://github.com/dataciviclab/gu-monitor/actions/workflows/daily-update.yml)
+[![Weekly Update](https://github.com/dataciviclab/gu-monitor/actions/workflows/weekly-update.yml/badge.svg)](https://github.com/dataciviclab/gu-monitor/actions/workflows/weekly-update.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
 ---
@@ -20,7 +20,7 @@ Questo progetto lo fa: le **7 serie** della Gazzetta, un record per atto. La col
 |---|---|
 | Serie monitorate | **7** |
 | Granularità | 1 record per atto |
-| Aggiornamento | giornaliero (watermark) |
+| Aggiornamento | settimanale (watermark, domenica 06:00 UTC) |
 
 I contatori (atti, enti, picchi) non sono hardcoded: cambiano a ogni run e si leggono dal dataset.
 
@@ -139,7 +139,8 @@ python scripts/collect.py --anni 2025
 `gs://dataciviclab-clean/gu-monitor/_event_log/`. La lettura è pubblica (HTTPS),
 la scrittura richiede auth. Così la storia del repo non cresce di ~1 MB al giorno.
 
-**`daily-update.yml`** (ogni giorno alle 06:00 UTC), due job:
+**`weekly-update.yml`** (ogni domenica alle 06:00 UTC, prima di legal-graph che
+gira lunedì alle 06:00 UTC), due job:
 
 1. `ingest` — scarica l'event log, cattura il delta dal watermark, cross-reference
    Normattiva, ricarica l'event log su GCS.
@@ -149,11 +150,14 @@ la scrittura richiede auth. Così la storia del repo non cresce di ~1 MB al gior
 Un terzo job `esito` rende il run rosso se la cattura ha avuto errori — dopo aver
 salvato e pubblicato quello che si è riusciti a prendere.
 
-Costo tipico: ~3 richieste HTTP per un giorno normale, ~14 per la finestra di
-sovrapposizione (3 giorni).
+La finestra di cattura parte da `watermark - 3 giorni` e usa l'elenco 30gg: un
+run settimanale recupera i giorni trascorsi dall'ultimo run senza buchi. La
+guardia di freschezza (`MAX_GIORNI_STANTII = 21`) tollera due run persi
+consecutivi; la verifica URN (`ETA_URN_GIORNI = 14`) lascia due run di margine
+alla latenza di Normattiva.
 
 **`pipeline.yml`** — solo per ricostruire a mano o quando cambia `datasets/**` o
-`sql/**`. Il build quotidiano è dentro `daily-update.yml`.
+`sql/**`. Il build settimanale è dentro `weekly-update.yml`.
 
 **`rebuild.yml`** — backfill di uno o più anni dall'archivio (manuale, in CI:
 lo store su GCS lo scrive solo la pipeline). Dopo il backfill va aggiornato
@@ -183,7 +187,7 @@ gu-monitor/
 │   └── requirements.txt      # letto da Streamlit Cloud
 ├── .github/workflows/
 │   ├── ci.yml                # lint + test + config check
-│   ├── daily-update.yml      # cattura + build (GCS → clean/mart)
+│   ├── weekly-update.yml     # cattura + build (GCS → clean/mart)
 │   ├── pipeline.yml          # rebuild manuale / su modifica pipeline
 │   └── rebuild.yml           # backfill storico (CI only)
 ├── datasets/gu-atti/

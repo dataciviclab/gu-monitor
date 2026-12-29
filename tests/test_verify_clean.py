@@ -21,6 +21,7 @@ from verify_clean import (  # noqa: E402
     anno_da_richiedere,
     controlla_mart,
     errore_partizione_mancante,
+    errore_stantio,
     minimo_righe,
 )
 
@@ -58,6 +59,30 @@ class TestMinimoRighe:
     def test_anno_aperto(self):
         assert minimo_righe(2026, date(2026, 1, 2)) == 1
         assert minimo_righe(2026, date(2026, 11, 24)) == 1
+
+
+class TestStantioSettimanale:
+    """Cadenza settimanale (domenica): la guardia non deve spegnersi per un
+    run perso, ma deve segnalare se il dataset smette di crescere."""
+
+    def test_run_settimanale_regolare(self):
+        # domenica 20/12, ultima pubblicazione sabato 19/12
+        assert errore_stantio(date(2026, 12, 19), date(2026, 12, 20), 2026, 2026) is None
+
+    def test_un_run_perso(self):
+        # domenica 20/12, ultima pubblicazione sabato 12/12 (8 giorni)
+        assert errore_stantio(date(2026, 12, 12), date(2026, 12, 20), 2026, 2026) is None
+
+    def test_due_run_persi_tollerati(self):
+        # domenica 20/12, ultima pubblicazione sabato 05/12 (15 giorni)
+        assert errore_stantio(date(2026, 12, 5), date(2026, 12, 20), 2026, 2026) is None
+
+    def test_tre_run_persi_segnalati(self):
+        errore = errore_stantio(date(2026, 11, 28), date(2026, 12, 20), 2026, 2026)
+        assert errore is not None and "22 giorni" in errore
+
+    def test_anno_chiuso_non_e_mai_stantio(self):
+        assert errore_stantio(date(2025, 12, 31), date(2026, 12, 20), 2025, 2026) is None
 
 
 class TestPartizione:

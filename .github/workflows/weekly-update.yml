@@ -1,22 +1,29 @@
-name: Aggiornamento giornaliero
+name: Aggiornamento settimanale
 
-# Cattura incrementale della Gazzetta Ufficiale + build.
+# Cattura incrementale della Gazzetta Ufficiale + build, una volta a settimana.
+# La finestra di cattura parte da watermark - 3 giorni e usa l'elenco 30gg:
+# un run settimanale recupera i giorni trascorsi dall'ultimo run senza buchi.
+#
+# Domenica 06:00 UTC: GU deve essere pubblicata prima di legal-graph, che gira
+# lunedì 06:00 UTC e consuma i mart di gu-monitor. Non spostare a lunedì.
+#
 # L'event log vive su GCS (non in git): il job lo scarica, applica il delta e
 # lo ricarica. Il build gira dopo, come job separato, così un guasto della
 # fonte non si confonde con un errore di pipeline.
 
 on:
   schedule:
-    - cron: '0 6 * * *'
+    - cron: '0 6 * * 0'  # domenica 06:00 UTC
   workflow_dispatch:
 
 concurrency:
-  group: gu-monitor-store  # daily e rebuild scrivono lo stesso oggetto: si serializzano
+  group: gu-monitor-store  # weekly e rebuild scrivono lo stesso oggetto: si serializzano
   cancel-in-progress: false
 
 jobs:
   ingest:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     permissions:
       contents: read
       id-token: write
@@ -25,7 +32,7 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Set up Python
         uses: dataciviclab/.github/actions/python-setup@main

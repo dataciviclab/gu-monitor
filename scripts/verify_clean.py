@@ -20,11 +20,14 @@ STORE = ROOT / "data/gu_acts.parquet"
 MART_DIR = ROOT / "out/data/mart/gu_atti"
 
 MIN_RIGHE = 1_000
-MAX_GIORNI_STANTII = 14
+# Cadenza settimanale (domenica): tollera due run persi consecutivi (build con
+# ultima pubblicazione ~15 giorni fa), al terzo (~22 giorni) segnala.
+MAX_GIORNI_STANTII = 21
 
 # Latenza Normattiva: un atto appena pubblicato non è indicizzato subito.
-# Oltre questa età, un atto `G` senza URN è un buco, non un ritardo.
-ETA_URN_GIORNI = 7
+# Con cadenza settimanale i tentativi di crossref sono settimanali, non
+# giornalieri: 14 giorni lasciano due run di margine prima di dichiarare il buco.
+ETA_URN_GIORNI = 14
 MIN_URN_PCT_TOTALE = 95.0
 
 
@@ -73,6 +76,20 @@ def minimo_righe(anno: int, oggi: date) -> int:
     e con lui la pubblicazione degli anni chiusi.
     """
     return MIN_RIGHE if anno < oggi.year else 1
+
+
+def errore_stantio(ultima: date, oggi: date, anno: int, anno_corrente: int) -> str | None:
+    """Messaggio se la partizione aperta è ferma oltre la soglia, altrimenti None.
+
+    Solo l'anno aperto può essere stantio: un anno chiuso finisce per
+    definizione al 31/12.
+    """
+    if anno != anno_corrente:
+        return None
+    giorni = (oggi - ultima).days
+    if giorni > MAX_GIORNI_STANTII:
+        return f"ultima pubblicazione {ultima} ({giorni} giorni fa)"
+    return None
 
 
 MART_VOLUMI = ("mart_atti_per_serie_giorno", "mart_atti_per_tipo")
@@ -192,9 +209,9 @@ def main() -> int:
             # Solo l'anno aperto può essere "stantio": un anno chiuso finisce
             # per definizione al 31/12, e pretenderlo fresco vorrebbe dire non
             # poter pubblicare la storia.
-            giorni = (oggi - ultima).days
-            if giorni > MAX_GIORNI_STANTII:
-                errori.append(f"{f.name}: ultima pubblicazione {ultima} ({giorni} giorni fa)")
+            stantio = errore_stantio(ultima, oggi, anno, anno_corrente)
+            if stantio:
+                errori.append(f"{f.name}: {stantio}")
         elif ultima.year != anno:
             # Invariante sull'etichetta: la partizione `2024` contiene solo il
             # 2024. Oggi è garantita dal filtro in clean.sql; se quel filtro
