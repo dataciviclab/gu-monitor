@@ -1,7 +1,7 @@
 name: Pipeline
 
 # Raw -> clean -> mart -> GCS -> registry (PR draft).
-# Il build gira di norma dentro daily-update.yml, dopo la cattura. Questo
+# Il build gira di norma dentro weekly-update.yml, dopo la cattura. Questo
 # workflow serve per ricostruire a mano o quando cambia il codice della pipeline.
 # Non fa rete: il raw è l'event log su GCS.
 
@@ -14,7 +14,7 @@ on:
   workflow_dispatch:
 
 concurrency:
-  group: gu-monitor-store  # stesso oggetto GCS di daily e rebuild
+  group: gu-monitor-store  # stesso oggetto GCS di weekly e rebuild
   cancel-in-progress: false
 
 jobs:
