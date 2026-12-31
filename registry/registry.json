@@ -2,7 +2,7 @@
   "schema_version": 2,
   "repo": "gu-monitor",
   "source_repo": "dataciviclab/gu-monitor",
-  "updated_at": "2026-12-29",
+  "updated_at": "2026-12-31",
   "gcs": {
     "clean": "year",
     "prefix": "gu-monitor/"
@@ -102,16 +102,30 @@
         "gu_atti__mart_atti_per_serie_giorno",
         "gu_atti__mart_atti_per_tipo",
         "gu_atti__mart_normativi_urn",
+        "gu_atti__mart_normativi",
+        "gu_atti__mart_atti_per_ente",
+        "gu_atti__mart_sezioni",
+        "gu_atti__mart_atti_per_serie_giorno_genere",
         "gu_atti__mart_conversioni_dl"
       ],
       "last_run": {
-        "at": "2026-12-29T14:29:27.895860+00:00",
+        "at": "2026-12-31T09:28:34.750349+00:00",
         "year": 2026,
         "status": "SUCCESS"
       }
     }
   ],
   "marts": [
+    {
+      "slug": "gu_atti__mart_atti_per_ente",
+      "dataset": "gu_atti",
+      "table": "mart_atti_per_ente",
+      "layout": "glob",
+      "primary_key": [
+        "ente",
+        "serie"
+      ]
+    },
     {
       "slug": "gu_atti__mart_atti_per_serie_giorno",
       "dataset": "gu_atti",
@@ -120,6 +134,17 @@
       "primary_key": [
         "serie",
         "data_pubblicazione"
+      ]
+    },
+    {
+      "slug": "gu_atti__mart_atti_per_serie_giorno_genere",
+      "dataset": "gu_atti",
+      "table": "mart_atti_per_serie_giorno_genere",
+      "layout": "glob",
+      "primary_key": [
+        "serie",
+        "data_pubblicazione",
+        "codice_genere"
       ]
     },
     {
@@ -142,6 +167,16 @@
       ]
     },
     {
+      "slug": "gu_atti__mart_normativi",
+      "dataset": "gu_atti",
+      "table": "mart_normativi",
+      "layout": "glob",
+      "primary_key": [
+        "id",
+        "serie"
+      ]
+    },
+    {
       "slug": "gu_atti__mart_normativi_urn",
       "dataset": "gu_atti",
       "table": "mart_normativi_urn",
@@ -149,6 +184,16 @@
       "primary_key": [
         "id",
         "serie"
+      ]
+    },
+    {
+      "slug": "gu_atti__mart_sezioni",
+      "dataset": "gu_atti",
+      "table": "mart_sezioni",
+      "layout": "glob",
+      "primary_key": [
+        "serie",
+        "sezione"
       ]
     }
   ],
