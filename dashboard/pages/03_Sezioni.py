@@ -1,6 +1,6 @@
 import plotly.express as px
 import streamlit as st
-from sources import YEARS, fmt_num, query
+from sources import YEARS, fmt_num, load_mart
 
 st.title("🗂️ Sezioni")
 st.caption(
@@ -10,11 +10,8 @@ st.caption(
 
 year = st.selectbox("Anno", YEARS, index=len(YEARS) - 1)
 
-df = query(
-    """SELECT serie, sezione, count(*) AS atti
-       FROM clean_input WHERE sezione IS NOT NULL
-       GROUP BY 1, 2 ORDER BY atti DESC""",
-    year,
+df = load_mart("mart_sezioni", year)[["serie", "sezione", "atti"]].sort_values(
+    "atti", ascending=False
 )
 
 serie = sorted(df["serie"].unique())
@@ -27,7 +24,7 @@ fig = px.bar(
     top.iloc[::-1],
     x="atti",
     y="sezione",
-    color="serie" if scelta == "Tutte" else None,
+    color="serie" if scelta != "Tutte" else None,
     orientation="h",
     labels={"atti": "", "sezione": "", "serie": ""},
 )

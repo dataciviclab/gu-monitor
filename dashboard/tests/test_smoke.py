@@ -50,15 +50,12 @@ def test_pagine_girano_senza_eccezioni():
     import sources  # fuori dal try: un ImportError è una rottura, non un skip
 
     try:
-        colonne = sources.query("SELECT * FROM clean_input LIMIT 0").columns
+        colonne = sources.load_mart("mart_normativi", sources.YEAR_DEFAULT).columns
     except Exception as e:  # noqa: BLE001
-        pytest.skip(f"clean non raggiungibile: {e}")
+        pytest.skip(f"MART non raggiungibile: {e}")
 
-    # Tra il merge e il rebuild il clean pubblicato ha ancora lo schema
-    # vecchio: la dashboard non può girare, e il test deve dirlo invece di
-    # fallire. Dopo il rebuild questa riga non salta più.
-    if "codice_genere" not in colonne:
-        pytest.skip("clean pubblicato non ancora migrato (rebuild in coda)")
+    if "urn_normattiva" not in colonne:
+        pytest.skip("MART normativi non ancora pubblicato")
 
     for page in sorted((DASH / "pages").glob("*.py")):
         at = AppTest.from_file(str(page), default_timeout=120)

@@ -1,6 +1,7 @@
+import pandas as pd
 import plotly.express as px
 import streamlit as st
-from sources import YEARS, fmt_num, fmt_pct, query
+from sources import YEARS, fmt_num, fmt_pct, load_mart
 
 st.title("🏛️ Gazzetta Ufficiale — Panoramica")
 st.caption(
@@ -11,16 +12,23 @@ st.caption(
 
 year = st.selectbox("Anno", YEARS, index=len(YEARS) - 1)
 
-kpi = query(
-    """SELECT count(*) AS atti,
-              count(*) FILTER (WHERE codice_genere = 'G') AS normativi,
-              count(*) FILTER (WHERE codice_genere = 'G' AND urn_normattiva <> '') AS con_urn,
-              count(DISTINCT serie) AS serie,
-              count(DISTINCT ente) AS enti,
-              count(DISTINCT sezione) AS sezioni
-       FROM clean_input""",
-    year,
-).iloc[0]
+df_serie_genere = load_mart("mart_atti_per_serie_giorno_genere", year)
+df_normativi = load_mart("mart_normativi", year)
+df_enti_mart = load_mart("mart_atti_per_ente", year)
+df_sezioni = load_mart("mart_sezioni", year)
+
+kpi = {
+    "atti": int(df_serie_genere["atti"].sum()) if not df_serie_genere.empty else 0,
+    "normativi": int(
+        df_serie_genere.loc[df_serie_genere["codice_genere"] == "G", "atti"].sum()
+    ),
+    "con_urn": int(
+        df_normativi["urn_normattiva"].fillna("").astype(str).ne("").sum()
+    ) if not df_normativi.empty else 0,
+    "serie": int(df_serie_genere["serie"].nunique()) if not df_serie_genere.empty else 0,
+    "enti": int(df_enti_mart["ente"].nunique()) if not df_enti_mart.empty else 0,
+    "sezioni": int(df_sezioni["sezione"].nunique()) if not df_sezioni.empty else 0,
+}
 
 k1, k2, k3, k4 = st.columns(4)
 k1.metric("Atti pubblicati", fmt_num(kpi["atti"]))
@@ -30,10 +38,10 @@ k4.metric("Serie", fmt_num(kpi["serie"]))
 
 st.divider()
 
-df_serie = query(
-    """SELECT serie, codice_genere, count(*) AS atti
-       FROM clean_input GROUP BY 1, 2 ORDER BY atti DESC""",
-    year,
+df_serie = (
+    df_serie_genere.groupby(["serie", "codice_genere"], as_index=False)["atti"]
+    .sum()
+    .sort_values("atti", ascending=False)
 )
 fig = px.bar(
     df_serie,
@@ -51,13 +59,24 @@ st.plotly_chart(fig, width="stretch")
 col_giorno, col_tipi = st.columns([2, 1])
 
 with col_giorno:
-    df_giorno = query(
-        """SELECT data_pubblicazione,
-                  sum(CASE WHEN codice_genere = 'G' THEN 1 ELSE 0 END) AS normativi,
-                  sum(CASE WHEN codice_genere = 'A' THEN 1 ELSE 0 END) AS altri
-           FROM clean_input GROUP BY 1 ORDER BY 1""",
-        year,
-    )
+    if df_serie_genere.empty:
+        df_giorno = pd.DataFrame(columns=["data_pubblicazione", "normativi", "altri"])
+    else:
+        df_giorno = (
+            df_serie_genere.pivot_table(
+                index="data_pubblicazione",
+                columns="codice_genere",
+                values="atti",
+                aggfunc="sum",
+                fill_value=0,
+            )
+            .reset_index()
+        )
+        df_giorno["normativi"] = df_giorno["G"] if "G" in df_giorno.columns else 0
+        df_giorno["altri"] = df_giorno["A"] if "A" in df_giorno.columns else 0
+        df_giorno = df_giorno[["data_pubblicazione", "normativi", "altri"]].sort_values(
+            "data_pubblicazione"
+        )
     fig = px.line(
         df_giorno,
         x="data_pubblicazione",
@@ -70,12 +89,15 @@ with col_giorno:
     st.plotly_chart(fig, width="stretch")
 
 with col_tipi:
-    df_tipi = query(
-        """SELECT tipo_atto, count(*) AS atti
-           FROM clean_input WHERE codice_genere = 'G'
-           GROUP BY 1 ORDER BY atti DESC""",
-        year,
-    )
+    if df_normativi.empty:
+        df_tipi = pd.DataFrame(columns=["tipo_atto", "atti"])
+    else:
+        df_tipi = (
+            df_normativi.groupby("tipo_atto", as_index=False)
+            .size()
+            .rename(columns={"size": "atti"})
+            .sort_values("atti", ascending=False)
+        )
     fig = px.bar(
         df_tipi.head(8),
         x="atti",
@@ -89,11 +111,11 @@ with col_tipi:
 
 st.divider()
 
-df_enti = query(
-    """SELECT ente, count(*) AS atti
-       FROM clean_input WHERE ente IS NOT NULL
-       GROUP BY 1 ORDER BY atti DESC LIMIT 15""",
-    year,
+df_enti = (
+    df_enti_mart.groupby("ente", as_index=False)["atti"]
+    .sum()
+    .sort_values("atti", ascending=False)
+    .head(15)
 )
 st.subheader("Enti che pubblicano di più")
 st.caption(

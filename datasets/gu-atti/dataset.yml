@@ -97,6 +97,14 @@ mart:
       sql: sql/mart_tipo.sql
     - name: mart_normativi_urn
       sql: sql/mart_normativi_urn.sql
+    - name: mart_normativi
+      sql: sql/mart_normativi.sql
+    - name: mart_atti_per_ente
+      sql: sql/mart_atti_per_ente.sql
+    - name: mart_sezioni
+      sql: sql/mart_sezioni.sql
+    - name: mart_atti_per_serie_giorno_genere
+      sql: sql/mart_atti_per_serie_giorno_genere.sql
     # Cross-anno (2024-2026): esito formale delle conversioni DL, contratto
     # per legal-graph. `years` espliciti → output flat a livello dataset
     # (out/data/mart/gu_atti/mart_conversioni_dl.parquet), niente external.
@@ -108,6 +116,10 @@ mart:
     - mart_atti_per_serie_giorno
     - mart_atti_per_tipo
     - mart_normativi_urn
+    - mart_normativi
+    - mart_atti_per_ente
+    - mart_sezioni
+    - mart_atti_per_serie_giorno_genere
     - mart_conversioni_dl
   validate:
     # I floor di riga non possono stare qui: qui girano per **ogni** partizione,
@@ -128,6 +140,22 @@ mart:
         required_columns: [id, serie, data_pubblicazione, tipo_atto, estremi, titolo, ente, urn_normattiva]
         primary_key: [id, serie]
         not_null: [id, serie, urn_normattiva]
+      mart_normativi:
+        required_columns: [id, serie, data_pubblicazione, tipo_atto, estremi, titolo, ente, urn_normattiva]
+        primary_key: [id, serie]
+        not_null: [id, serie, data_pubblicazione, tipo_atto]
+      mart_atti_per_ente:
+        required_columns: [ente, serie, atti, tipologie, sezioni]
+        primary_key: [ente, serie]
+        not_null: [ente, serie, atti]
+      mart_sezioni:
+        required_columns: [serie, sezione, atti, tipologie, enti]
+        primary_key: [serie, sezione]
+        not_null: [serie, sezione, atti]
+      mart_atti_per_serie_giorno_genere:
+        required_columns: [serie, data_pubblicazione, codice_genere, atti, enti]
+        primary_key: [serie, data_pubblicazione, codice_genere]
+        not_null: [serie, data_pubblicazione, codice_genere, atti]
       mart_conversioni_dl:
         required_columns:
           - anno_dl

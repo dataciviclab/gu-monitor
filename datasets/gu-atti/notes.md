@@ -18,6 +18,14 @@
   righe nelle partizioni 2024/2025/2026 del snapshot locale) e
   `mart_conversioni_dl` multi-anno (flat a livello dataset, 97 righe su
   2024-2026: 87 `convertito`, 10 `mancata_conversione`; `anno_dl` 2023-2026).
+- Mart aggiunti (2026-12-31): `mart_atti_per_ente` (ente × serie: atti,
+  tipologie, sezioni; esclude `ente` NULL su P2/S5), `mart_sezioni`
+  (serie × sezione: atti, tipologie, enti; attenzione alla granularità mista
+  P2/S5), `mart_atti_per_serie_giorno_genere` (serie × giorno ×
+  `codice_genere`: atti, enti; affianca `mart_atti_per_serie_giorno` senza
+  cambiarne il grano), `mart_normativi` (record-level di tutti gli atti
+  `codice_genere='G'`, anche senza URN; affianca `mart_normativi_urn` che
+  filtra gli URN presenti).
 
 ## Grano e chiave
 
@@ -28,6 +36,7 @@
   - `mart_atti_per_serie_giorno`: chiave `[serie, data_pubblicazione]`;
   - `mart_atti_per_tipo`: chiave `[tipo_atto]`;
   - `mart_normativi_urn`: chiave `[id, serie]`;
+  - `mart_normativi`: chiave `[id, serie]`;
   - `mart_conversioni_dl`: chiave `[anno_dl, numero_dl]`, una riga per
     decreto-legge; se esistono entrambe le formule vince `convertito` (a parità
     la pubblicazione più recente).
