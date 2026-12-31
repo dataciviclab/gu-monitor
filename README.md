@@ -37,8 +37,9 @@ Streamlit, deployata su Streamlit Cloud. La dashboard vive in `dashboard/`; l'`a
 | Sezioni | le rubriche della Gazzetta |
 | Query SQL | SQL libero sul clean |
 
-I dati arrivano dal **clean pubblicato su GCS** via `lab-connectors`: nessun file
-locale, nessun URL hardcoded.
+I dati delle pagine normali arrivano dai **MART pubblicati su GCS** via
+`lab-connectors`: nessun file locale, nessun URL hardcoded. Solo la pagina
+Query SQL legge il clean.
 
 ```bash
 cd dashboard
@@ -182,7 +183,7 @@ make rebuild ANNI=2026
 gu-monitor/
 ├── dashboard/
 │   ├── app.py                # entry point Streamlit
-│   ├── sources.py            # data layer (clean su GCS)
+│   ├── sources.py            # data layer (MART su GCS)
 │   ├── pages/                # Panoramica, Normativi, Sezioni, SQL
 │   └── requirements.txt      # letto da Streamlit Cloud
 ├── .github/workflows/
