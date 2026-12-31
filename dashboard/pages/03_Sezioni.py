@@ -24,7 +24,7 @@ fig = px.bar(
     top.iloc[::-1],
     x="atti",
     y="sezione",
-    color="serie" if scelta != "Tutte" else None,
+    color="serie" if scelta == "Tutte" else None,
     orientation="h",
     labels={"atti": "", "sezione": "", "serie": ""},
 )

@@ -15,7 +15,9 @@ if df.empty:
     st.warning("Nessun atto normativo per l'anno selezionato.")
     st.stop()
 
-df = df.sort_values("data_pubblicazione", ascending=False)
+df = df.sort_values("data_pubblicazione", ascending=False)[
+    ["data_pubblicazione", "tipo_atto", "estremi", "titolo", "ente", "urn_normattiva"]
+].copy()
 tipi = sorted(df["tipo_atto"].dropna().unique())
 scelti = st.multiselect("Tipo di atto", tipi, default=tipi)
 df = df[df["tipo_atto"].isin(scelti)]
